@@ -45,7 +45,9 @@
 elevator-simulator-c/
 ├── README.md               # 本專案說明文件
 ├── plan.md                 # 詳細架構、狀態機、風險審查修正與驗收計畫
+├── report.md               # 課程期末專題報告與開發除錯紀錄
 ├── CMakeLists.txt          # 跨平台 CMake 建置設定（PDCurses 以 gnu99 + SYSTEM 隔離）
+├── Makefile                # 跨平台 Make 備用建置腳本
 ├── third_party/
 │   └── pdcurses/           # 內嵌 PDCurses (wincon) 原始碼（Windows 靜態連結，零 DLL 依賴）
 ├── src/
@@ -77,11 +79,19 @@ cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j 4
 ```
 
+或使用 `mingw32-make`：
+
+```powershell
+mingw32-make all
+```
+
 #### Linux / WSL / macOS（需預裝 `libncurses-dev`）
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j 4
+# 或使用 Makefile：
+make all
 ```
 
 ### 3. 執行模擬器
@@ -144,7 +154,11 @@ cmake --build build -j 4
 ## 執行自動化單元測試
 
 ```powershell
+# 透過 CTest（CMake）
 ctest --test-dir build --output-on-failure -V
+
+# 或透過 Makefile
+mingw32-make test
 ```
 
 測試涵蓋 9 大類完整驗證：
@@ -163,4 +177,5 @@ ctest --test-dir build --output-on-failure -V
 ## 相關文件與授權
 
 - 實作與審查計畫書：[plan.md](plan.md)
+- 期末報告與除錯紀錄：[report.md](report.md)
 - 內嵌第三方函式庫：`third_party/pdcurses`（[PDCurses](https://pdcurses.org/)，Public Domain）
