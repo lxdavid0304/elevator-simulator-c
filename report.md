@@ -53,6 +53,7 @@
 | 7 | 建置與相容性 | GCC 15.2（預設 C23）編譯 PDCurses 失敗，且 `-Wpedantic -Werror` 引入 `<curses.h>` 與 `<windows.h>` 會巨集衝突 | C23 將 `bool` 視為保留字；PDCurses 標頭含非 pedantic 寫法；`<windows.h>` 與 `<curses.h>` 共享 `MOUSE_MOVED`/`beep` 等巨集 | CMake/Makefile 對 PDCurses 獨立指定 `-std=gnu99 -w` 並以 `SYSTEM` / `-isystem` 隔離標頭；嚴格將 `<curses.h>` 限制於 `ui.c`、`<windows.h>` 限制於 `main.c` |
 | 8 | 測試編譯 | CMake Release 模式（`-DNDEBUG`）編譯 `test_elevator.c` 觸發大量 `unused-variable` 錯誤且會消滅斷言 | Release 預設定義 `NDEBUG` 使標準 `<assert.h>` 被編譯器移除 | 於 `tests/test_elevator.c` 檔頭加上 `#undef NDEBUG`，確保 Release 與 Debug 皆完整執行全部 9 大測試斷言 |
 | 9 | 實作除錯 | `ui.c` 在 `-O2 -Werror` 下觸發 `-Werror=format-truncation=`（如 `"DRAIN(10)"` 達 9 字元超出 8 欄格子） | `snprintf` 寫入 9-byte 緩衝區在極端數值下會截斷尾字元 `)` | 將狀態簡寫調整為 `"DRN(%u)"`（最長 7 字元）、改經由 24-byte 暫存緩衝再定寬拷貝補白，並將 `+N` 緩衝擴大至 16 bytes，達成零警告編譯 |
+| 10 | 實機測試 | 繁體中文 Windows 終端機執行時，所有分隔線與井道邊框變成「幍、陶、妺」等中文亂碼並吃掉相鄰英文字元 | 窄字元版 PDCurses 的 `ACS_HLINE`（`0xC4`）、`ACS_VLINE`（`0xB3`）、`ACS_PLUS`（`0xC5`）在 CP950（Big5）中被解析為 DBCS 雙位元組領頭位元組 | 將全部框線改為純 7-bit ASCII（`'-'`、`'|'`、`'+'`），徹底杜絕 Big5/GBK/Shift-JIS 編碼環境的亂碼與游標偏移 |
 
 ---
 

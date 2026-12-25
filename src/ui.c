@@ -154,7 +154,7 @@ static void draw_hline_ascii(int row, int col, int len) {
     if (len <= 0) {
         return;
     }
-    mvhline(row, col, ACS_HLINE, len);
+    mvhline(row, col, '-', len);
 }
 
 static void format_usage_cell(uint64_t usage, char out[9]) {
@@ -434,56 +434,56 @@ void ui_render(const Sim *sim, bool paused, int tick_ms, uint64_t seed) {
 
     /* Row 2: Column Headers */
     mvprintw(2, 0, "FL ");
-    mvaddch(2, x_fl_sep, ACS_VLINE);
+    mvaddch(2, x_fl_sep, '|');
     mvaddnstr(2, x_dwell + 1, "Dwelling (Floor)", dwell_w - 1);
-    mvaddch(2, x_mid_sep, ACS_VLINE);
+    mvaddch(2, x_mid_sep, '|');
     mvaddnstr(2, x_wait + 1, "Waiting (Target)", wait_w - 1);
-    mvaddch(2, x_shaft_0, ACS_VLINE);
-    mvprintw(2, x_e[0], "   E1   "); mvaddch(2, x_e[0] + 8, ACS_VLINE);
-    mvprintw(2, x_e[1], "   E2   "); mvaddch(2, x_e[1] + 8, ACS_VLINE);
-    mvprintw(2, x_e[2], "   E3   "); mvaddch(2, x_e[2] + 8, ACS_VLINE);
+    mvaddch(2, x_shaft_0, '|');
+    mvprintw(2, x_e[0], "   E1   "); mvaddch(2, x_e[0] + 8, '|');
+    mvprintw(2, x_e[1], "   E2   "); mvaddch(2, x_e[1] + 8, '|');
+    mvprintw(2, x_e[2], "   E3   "); mvaddch(2, x_e[2] + 8, '|');
 
     /* Row 3: Top Divider */
     draw_hline_ascii(3, 0, cols);
-    mvaddch(3, x_fl_sep,  ACS_PLUS);
-    mvaddch(3, x_mid_sep, ACS_PLUS);
-    mvaddch(3, x_shaft_0, ACS_PLUS);
-    mvaddch(3, x_e[0] + 8, ACS_PLUS);
-    mvaddch(3, x_e[1] + 8, ACS_PLUS);
-    mvaddch(3, x_e[2] + 8, ACS_PLUS);
+    mvaddch(3, x_fl_sep,  '+');
+    mvaddch(3, x_mid_sep, '+');
+    mvaddch(3, x_shaft_0, '+');
+    mvaddch(3, x_e[0] + 8, '+');
+    mvaddch(3, x_e[1] + 8, '+');
+    mvaddch(3, x_e[2] + 8, '+');
 
     /* Rows 4..15: Floors CF (11) down to 1F (0) */
     for (int f = NUM_FLOORS - 1; f >= 0; --f) {
         int row = 4 + (NUM_FLOORS - 1 - f);
         mvprintw(row, 0, "%cF ", floor_to_char(f));
-        mvaddch(row, x_fl_sep, ACS_VLINE);
+        mvaddch(row, x_fl_sep, '|');
 
         draw_dwelling_zone(row, x_dwell, dwell_w, sim, f);
-        mvaddch(row, x_mid_sep, ACS_VLINE);
+        mvaddch(row, x_mid_sep, '|');
 
         draw_waiting_zone(row, x_wait, wait_w, sim, f);
-        mvaddch(row, x_shaft_0, ACS_VLINE);
+        mvaddch(row, x_shaft_0, '|');
 
         for (int e = 0; e < NUM_ELEVATORS; ++e) {
             draw_elevator_cell(row, x_e[e], &sim->elevators[e], f);
-            mvaddch(row, x_e[e] + 8, ACS_VLINE);
+            mvaddch(row, x_e[e] + 8, '|');
         }
     }
 
     /* Row 16: Shaft Bottom Divider */
     draw_hline_ascii(16, 0, cols);
-    mvaddch(16, x_fl_sep,  ACS_PLUS);
-    mvaddch(16, x_mid_sep, ACS_PLUS);
-    mvaddch(16, x_shaft_0, ACS_PLUS);
-    mvaddch(16, x_e[0] + 8, ACS_PLUS);
-    mvaddch(16, x_e[1] + 8, ACS_PLUS);
-    mvaddch(16, x_e[2] + 8, ACS_PLUS);
+    mvaddch(16, x_fl_sep,  '+');
+    mvaddch(16, x_mid_sep, '+');
+    mvaddch(16, x_shaft_0, '+');
+    mvaddch(16, x_e[0] + 8, '+');
+    mvaddch(16, x_e[1] + 8, '+');
+    mvaddch(16, x_e[2] + 8, '+');
 
     /* Row 17: Usage Bar directly under shafts (Slide 12 style |___82___|) */
     mvprintw(17, 0, "USE");
-    mvaddch(17, x_fl_sep, ACS_VLINE);
+    mvaddch(17, x_fl_sep, '|');
     mvaddnstr(17, x_dwell + 1, "Usage = (riders+3)*fl", dwell_w - 1);
-    mvaddch(17, x_mid_sep, ACS_VLINE);
+    mvaddch(17, x_mid_sep, '|');
     char carried_buf[48];
     snprintf(carried_buf, sizeof(carried_buf), "Carried:%llu/%llu/%llu",
              (unsigned long long)sim->elevators[0].carried_total,
@@ -491,19 +491,19 @@ void ui_render(const Sim *sim, bool paused, int tick_ms, uint64_t seed) {
              (unsigned long long)sim->elevators[2].carried_total);
     mvaddnstr(17, x_wait + 1, carried_buf, wait_w - 1);
 
-    mvaddch(17, x_shaft_0, ACS_VLINE);
+    mvaddch(17, x_shaft_0, '|');
     for (int e = 0; e < NUM_ELEVATORS; ++e) {
         char ucell[9];
         format_usage_cell(sim->elevators[e].usage, ucell);
         mvaddnstr(17, x_e[e], ucell, 8);
-        mvaddch(17, x_e[e] + 8, ACS_VLINE);
+        mvaddch(17, x_e[e] + 8, '|');
     }
 
     /* Row 18: Elevator live status directly under usage */
     mvprintw(18, 0, "ST ");
-    mvaddch(18, x_fl_sep, ACS_VLINE);
+    mvaddch(18, x_fl_sep, '|');
     mvaddnstr(18, x_dwell + 1, "E-Status (Live)", dwell_w - 1);
-    mvaddch(18, x_mid_sep, ACS_VLINE);
+    mvaddch(18, x_mid_sep, '|');
     int total_waiting_now = 0;
     for (int f = 0; f < NUM_FLOORS; ++f) {
         total_waiting_now += sim->wait_count[f];
@@ -514,7 +514,7 @@ void ui_render(const Sim *sim, bool paused, int tick_ms, uint64_t seed) {
              (unsigned)(sim->elevators[0].count + sim->elevators[1].count + sim->elevators[2].count));
     mvaddnstr(18, x_wait + 1, q_buf, wait_w - 1);
 
-    mvaddch(18, x_shaft_0, ACS_VLINE);
+    mvaddch(18, x_shaft_0, '|');
     for (int e = 0; e < NUM_ELEVATORS; ++e) {
         char scell[9];
         format_elev_status_cell(&sim->elevators[e], scell);
@@ -533,7 +533,7 @@ void ui_render(const Sim *sim, bool paused, int tick_ms, uint64_t seed) {
         attron(st_attr);
         mvaddnstr(18, x_e[e], scell, 8);
         attroff(st_attr);
-        mvaddch(18, x_e[e] + 8, ACS_VLINE);
+        mvaddch(18, x_e[e] + 8, '|');
     }
 
     /* Row 19: Divider */
